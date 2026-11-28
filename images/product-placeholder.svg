@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="صورة منتج كهربائي تجريبية">
+  <rect width="640" height="420" rx="24" fill="#f5f0e5"/>
+  <circle cx="320" cy="205" r="104" fill="#fff" stroke="#e8dfcc" stroke-width="8"/>
+  <path d="M342 95 259 224h59l-20 102 83-137h-59l20-94Z" fill="#f2b84b" stroke="#13283b" stroke-width="8" stroke-linejoin="round"/>
+  <text x="320" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#4a6578">صورة توضيحية</text>
+</svg>

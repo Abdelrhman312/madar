@@ -1,0 +1,23 @@
+(function () {
+  'use strict'; const M = window.Madar, root = document.getElementById('cart-content');
+  function render() {
+    const t = M.t, cart = M.readCart(), entries = Object.entries(cart).map(([id, qty]) => ({ product: M.findProduct(id), qty })).filter(x => x.product);
+    if (!entries.length) { root.innerHTML = '<div class="empty-state cart-empty"><span class="empty-icon">▣</span><h2>' + t('cartEmpty') + '</h2><p>' + t('cartEmptyHint') + '</p><a class="button button-dark" href="products.html">' + t('browse') + '</a></div>'; return; }
+    const subtotal = entries.reduce((s, x) => s + (x.product.price === null ? 0 : x.product.price * x.qty), 0), currency = M.lang === 'en' ? 'EGP' : M.cfg.currency;
+    root.innerHTML = '<div class="cart-layout"><section class="cart-items" aria-label="' + t('navCart') + '">' + entries.map(({ product: p, qty }) => '<article class="cart-item" data-item="' + M.esc(p.id) + '"><img src="' + M.esc(p.image) + '" alt="' + M.esc(M.productName(p)) + '" loading="lazy" onerror="this.onerror=null;this.src=\'images/product-placeholder.svg\'"><div class="cart-item-main"><span class="product-brand">' + M.esc(M.brandName(p.brand)) + '</span><h2>' + M.esc(M.productName(p)) + '</h2><p class="cart-unit-price">' + M.priceText(p) + ' <span>' + M.t('perUnit') + ' ' + M.esc(M.label(p.unit)) + '</span></p><div class="cart-item-controls"><div class="stepper"><button type="button" data-cart-step="-1" aria-label="' + t('decreaseQty') + '">−</button><input type="number" min="1" max="999" value="' + qty + '" aria-label="' + t('quantity') + '" inputmode="numeric"><button type="button" data-cart-step="1" aria-label="' + t('increaseQty') + '">+</button></div><button class="text-button remove-item" type="button" data-remove>' + t('remove') + '</button></div></div><div class="line-total"><span>' + t('subtotal') + '</span><strong>' + (p.price === null ? t('waAskPrice') : '<bdi dir="ltr">' + M.money(p.price * qty) + ' ' + M.esc(currency) + '</bdi>') + '</strong></div></article>').join('') + '<button class="text-button clear-cart" type="button" data-clear>' + t('clearCart') + '</button></section><aside class="order-panel"><h2>' + t('orderSummary') + '</h2><div class="subtotal"><span>' + t('subtotal') + '</span><strong><bdi dir="ltr">' + M.money(subtotal) + ' ' + M.esc(currency) + '</bdi></strong></div>' + (entries.some(x => x.product.price === null) ? '<p class="unpriced-note">' + t('unpricedCartNote') + '</p>' : '') + '<form id="order-form"><label>' + t('name') + ' <span class="optional">' + t('optional') + '</span><input name="name" type="text" maxlength="100" autocomplete="name" placeholder="' + t('namePlaceholder') + '"></label><label>' + t('address') + ' <span class="optional">' + t('optional') + '</span><input name="address" type="text" maxlength="180" autocomplete="street-address" placeholder="' + t('addressPlaceholder') + '"></label><label>' + t('notes') + ' <span class="optional">' + t('optional') + '</span><textarea name="notes" maxlength="500" rows="3" placeholder="' + t('notesPlaceholder') + '"></textarea></label><button class="button button-gold send-order" type="submit">' + t('sendOrder') + '</button><p class="secure-note">' + t('secureNote') + '</p></form></aside></div>';
+  }
+  root.addEventListener('click', e => {
+    if (e.target.closest('[data-clear]')) { M.saveCart({}); render(); return; }
+    const item = e.target.closest('[data-item]'); if (!item) return;
+    if (e.target.closest('[data-remove]')) { M.changeQty(item.dataset.item, -999); render(); return; }
+    if (e.target.closest('[data-cart-step]')) { const input = item.querySelector('input'), q = Number(input.value) || 1, step = e.target.closest('[data-cart-step]'); M.changeQty(item.dataset.item, Number(step.dataset.cartStep) > 0 ? 1 : -1); if (q === 1 && step.dataset.cartStep === '-1') render(); }
+  });
+  root.addEventListener('change', e => { if (e.target.matches('.cart-item input[type=number]')) { M.setQty(e.target.closest('[data-item]').dataset.item, e.target.value); render(); } });
+  root.addEventListener('submit', e => {
+    if (e.target.id !== 'order-form') return; e.preventDefault();
+    const data = new FormData(e.target), items = Object.entries(M.readCart()).map(([id, qty]) => ({ product: M.findProduct(id), qty })).filter(x => x.product);
+    if (!items.length) { render(); return; }
+    M.openWhatsApp(items, { name: String(data.get('name') || '').trim(), address: String(data.get('address') || '').trim(), notes: String(data.get('notes') || '').trim() });
+  });
+  window.addEventListener('madar:cartchange', render); window.addEventListener('madar:externalcartchange', render); window.addEventListener('madar:languagechange', render); render();
+})();
